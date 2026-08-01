@@ -76,12 +76,18 @@ class DatabaseHandler:
         backup_file = backup_path / backup_filename
 
         try:
-            # Подключаемся к исходной базе только для чтения
-            source_conn = sqlite3.connect(f"file:{source_path}?mode=ro", uri=True)
+            # Подключаемся к исходной базе
+            source_conn = sqlite3.connect(source_path)
 
-            # Выполняем команду .backup — это транзакционный снимок
-            # Команда сама подтягивает журнал WAL и отдаёт актуальное состояние
-            source_conn.execute(f".backup '{backup_file}'")
+            # Создаём целевую базу для копирования
+            dest_conn = sqlite3.connect(str(backup_file))
+
+            # Используем встроенный метод backup() — это транзакционный снимок
+            # Он сам подтягивает журнал WAL и отдаёт актуальное состояние
+            source_conn.backup(dest_conn)
+
+            # Закрываем оба соединения
+            dest_conn.close()
             source_conn.close()
 
             # Проверяем, что файл создался и он не пустой
@@ -208,7 +214,7 @@ class DatabaseHandler:
             # Используем shutil для безопасного копирования
             import shutil
             shutil.copy2(str(src_path), str(dst_path))
-            msg = f"Файл скопирован: {src_path.name} → {dst_path}"
+            msg = f"File skopirovan: {src_path.name} -> {dst_path}"
             self.logger.info(msg)
             return True, msg
         except Exception as e:

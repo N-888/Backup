@@ -131,8 +131,8 @@ class BackupManager:
         )
         results["workflows_exported"] = success
         if not success:
-            results["errors"].append(f"Экспорт workflow: {msg}")
-            self.logger.warning(f"Экспорт workflow не удался: {msg}")
+            results["errors"].append(f"Eksport workflow: {msg}")
+            self.logger.warning(f"Eksport workflow ne udalsya: {msg}")
 
         # 2. Копирование базы n8n через транзакционный снимок
         self.logger.info("--- Шаг 2: Копирование базы n8n ---")
@@ -143,7 +143,7 @@ class BackupManager:
         )
         results["n8n_db_backed_up"] = success
         if not success:
-            results["errors"].append(f"Бэкап БД n8n: {msg}")
+            results["errors"].append(f"Bekap BD n8n: {msg}")
 
         # 3. Копирование конфигурации (ключ шифрования)
         self.logger.info("--- Шаг 3: Копирование конфигурации ---")
@@ -154,17 +154,22 @@ class BackupManager:
         )
         results["config_backed_up"] = success
         if not success:
-            results["errors"].append(f"Копирование config: {msg}")
+            results["errors"].append(f"Kopirovanie config: {msg}")
 
-        # 4. Копирование переменных окружения
-        self.logger.info("--- Шаг 4: Копирование .env ---")
-        success, msg = self.db_handler.copy_file_safe(
-            str(self.n8n_env_path),
-            str(dated_backup_dir / f"env-{config_timestamp}")
-        )
-        results["env_backed_up"] = success
-        if not success:
-            results["errors"].append(f"Копирование .env: {msg}")
+        # 4. Копирование переменных окружения (.env)
+        # Примечание: .env файл может отсутствовать в некоторых установках n8n
+        self.logger.info("--- Шag 4: Kopirovanie .env ---")
+        if self.n8n_env_path.exists():
+            success, msg = self.db_handler.copy_file_safe(
+                str(self.n8n_env_path),
+                str(dated_backup_dir / f"env-{config_timestamp}")
+            )
+            results["env_backed_up"] = success
+            if not success:
+                results["errors"].append(f"Kopirovanie .env: {msg}")
+        else:
+            self.logger.info("Fayl .env ne nayden — propuskaem (eto normalno dlya nekotorykh ustanovok n8n)")
+            results["env_backed_up"] = True  # Sschitaem uspekhom, esli .env net
 
         # 5. Копирование базы NocoDB (если папка найдена)
         self.logger.info("--- Шаг 5: Копирование базы NocoDB ---")
@@ -178,7 +183,7 @@ class BackupManager:
                 )
                 results["nocodb_backed_up"] = success
                 if not success:
-                    results["errors"].append(f"Бэкап NocoDB: {msg}")
+                    results["errors"].append(f"Bekap NocoDB: {msg}")
             else:
                 self.logger.warning(f"noco.db не найдена в: {self.nocodb_app_dir}")
         else:
@@ -346,31 +351,31 @@ class BackupManager:
         """
         lines = [
             "=" * 60,
-            "ОТЧЁТ О РЕЗЕРВНОМ КОПИРОВАНИИ / ВОССТАНОВЛЕНИИ",
+            "OTCHYOT O REZERVNOM KOPIROVANII / VOSSTANOVLENII",
             "=" * 60,
-            f"Дата: {results.get('timestamp', 'N/A')}",
-            f"Папка: {results.get('backup_dir', 'N/A')}",
+            f"Data: {results.get('timestamp', 'N/A')}",
+            f"Papka: {results.get('backup_dir', 'N/A')}",
             "",
-            "Статус операций:",
-            f"  ✓ Экспорт workflow: {'ВЫПОЛНЕНО' if results.get('workflows_exported') else 'ОШИБКА'}",
-            f"  ✓ Бэкап БД n8n: {'ВЫПОЛНЕНО' if results.get('n8n_db_backed_up') else 'ОШИБКА'}",
-            f"  ✓ Конфигурация: {'ВЫПОЛНЕНО' if results.get('config_backed_up') else 'ОШИБКА'}",
-            f"  ✓ Переменные .env: {'ВЫПОЛНЕНО' if results.get('env_backed_up') else 'ОШИБКА'}",
-            f"  ✓ Бэкап NocoDB: {'ВЫПОЛНЕНО' if results.get('nocodb_backed_up') else 'ПРОПУЩЕНО'}",
+            "Status operatsiy:",
+            f"  [OK] Eksport workflow: {'VYPOLNENO' if results.get('workflows_exported') else 'OSHIBKA'}",
+            f"  [OK] Bekap BD n8n: {'VYPOLNENO' if results.get('n8n_db_backed_up') else 'OSHIBKA'}",
+            f"  [OK] Konfiguratsiya: {'VYPOLNENO' if results.get('config_backed_up') else 'OSHIBKA'}",
+            f"  [OK] Peremennye .env: {'VYPOLNENO' if results.get('env_backed_up') else 'OSHIBKA'}",
+            f"  [OK] Bekap NocoDB: {'VYPOLNENO' if results.get('nocodb_backed_up') else 'PROPUSHCHENO'}",
             "",
-            f"Workflow в бэкапе: {results.get('workflow_count', 'N/A')}",
+            f"Workflow v bekae: {results.get('workflow_count', 'N/A')}",
         ]
 
         if results.get("errors"):
             lines.append("")
-            lines.append("Ошибки:")
+            lines.append("Oshibki:")
             for err in results["errors"]:
-                lines.append(f"  ✗ {err}")
+                lines.append(f"  [!] {err}")
 
         if results.get("start_command"):
             lines.extend([
                 "",
-                "Для запуска восстановленного n8n:",
+                "Dlya zapuska vosstanovlennogo n8n:",
                 f"  {results['start_command']}",
             ])
 
