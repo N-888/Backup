@@ -1,0 +1,60 @@
+# ===================== PYTHON =====================
+
+# Виртуальное окружение
+venv/
+.venv/
+ENV/
+env/
+
+# Кэш Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Файлы сборки
+dist/
+build/
+*.egg-info/
+*.egg
+
+# ===================== IDE =====================
+
+# PyCharm
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# ===================== ПРОЕКТ =====================
+
+# Папка с резервными копиями (содержит реальные данные!)
+backup/
+!backup/.gitkeep
+
+# Файлы логов
+logs/
+!logs/.gitkeep
+
+# Конфигурация с секретами
+.env
+config
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Системные файлы Windows
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Временные файлы
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
