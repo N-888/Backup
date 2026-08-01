@@ -1,0 +1,87 @@
+HOMEWORK SUBMISSION - LESSON 10
+================================
+
+1. BACKUP FOLDER CONTENTS
+--------------------------
+Location: C:\Users\User\Documents\BIZNES\N8N\lesson-10-rag\Backup\backup\full_2026-08-01_2155
+
+Files in backup:
+- n8n_database.sqlite (1648 KB) - full n8n database
+- n8n_config (56 bytes) - encryption key
+- workflow_y5pK1P82VUwDVljU_My_workflow.json - workflow in JSON format
+- all_workflows.json - all workflows combined
+- backup_info.json - backup metadata
+- BACKUP_STRATEGY.txt - storage strategy description
+
+2. STORAGE STRATEGY
+--------------------
+WHERE: C:\Users\User\Documents\BIZNES\N8N\lesson-10-rag\Backup\backup\
+
+WHY SAFER THAN WORKING SERVER:
+- Backup folder is SEPARATE from n8n installation (C:\Users\User\.n8n)
+- If n8n crashes, backups remain intact
+- If Windows fails, you can copy backup folder to USB or cloud
+- If accidental deletion happens, you can restore from backup
+
+HOW OFTEN:
+- DAILY: automatic backup at 23:00 (end of work day)
+- BEFORE UPDATE: manual backup before any n8n update
+- AFTER CHANGE: manual backup after creating important workflow
+
+RETENTION:
+- Keep last 7 daily backups
+- Keep last 4 weekly backups
+- Keep all backups before major changes
+
+3. REMINDER CREATED
+--------------------
+File: backup\backup_reminder.ics
+
+This is an iCal file that can be imported into:
+- Google Calendar
+- Outlook
+- Apple Calendar
+- Any calendar app
+
+Reminders:
+- DAILY at 23:00 - backup reminder (30 min and 5 min before)
+- WEEKLY on Friday at 18:00 - backup check reminder
+
+To import:
+1. Open your calendar app
+2. Import the .ics file
+3. Reminders will be set automatically
+
+4. RESTORE TEST
+----------------
+Restore folder: C:\Users\User\Documents\BIZNES\N8N\lesson-10-rag\Backup\restore-test
+
+Files restored:
+- restore-test\.n8n\database.sqlite (copied from backup)
+- restore-test\.n8n\config (encryption key copied)
+
+To start restored n8n on port 5680:
+Open terminal and run:
+  N8N_USER_FOLDER=C:\Users\User\Documents\BIZNES\N8N\lesson-10-rag\Backup\restore-test N8N_PORT=5680 npx n8n
+
+Then open: http://localhost:5680
+
+EXPECTED RESULT:
+- All workflows from backup should be visible
+- All settings should be preserved
+- n8n should work normally on port 5680
+
+5. COMMENT FOR HOMEWORK
+------------------------
+Backup contains:
+- n8n database (1 workflow)
+- Encryption key (config)
+- Workflow exported to JSON format
+
+Storage location: C:\Users\User\Documents\BIZNES\N8N\lesson-10-rag\Backup\backup\
+
+Update frequency: Daily at 23:00 + before any n8n update
+
+Restore test: Prepared on port 5680, ready to verify
+
+Created: 2026-08-01
